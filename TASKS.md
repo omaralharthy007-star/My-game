@@ -24,6 +24,8 @@ Shared task board for Claude (Claude Code) and ChatGPT (Codex). Update it in eve
 
 | 7 | Downhill Series, garage and event progression | Codex | in review | `codex/downhill-series` | Builds on #3. |
 
+| 8 | Flow Park cycling circuits and manual freestyle controls | Codex | in review | `codex/flow-park` | Builds on #4. |
+
 ## Done
 
 _Nothing yet._
