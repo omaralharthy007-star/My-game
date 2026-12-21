@@ -12,7 +12,8 @@ import {loadProfile,saveProfile,buyOrEquip,payout} from './profile.js';
 const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{sin,cos,abs,PI,max,min,floor,exp,atan2,sqrt}=Math,clamp=(x,a,b)=>max(a,min(b,x));
 
 // ---------------- profile & settings ----------------
-const profile=loadProfile(localStorage),S=profile.settings,save=()=>saveProfile(profile,localStorage);
+const store=(()=>{try{const s=window.localStorage;s.getItem('x');return s}catch{return {}}})();
+const profile=loadProfile(store),S=profile.settings,save=()=>saveProfile(profile,store);
 const touch=navigator.maxTouchPoints>0,params=new URLSearchParams(location.search);
 const QUALITY=['low','medium','high','ultra'],PRESET=[{pr:.75,shadow:0},{pr:1.15,shadow:1024},{pr:1.6,shadow:2048},{pr:2,shadow:4096}];
 const autoDrive=params.has('auto');
@@ -107,7 +108,7 @@ function readInput(dt){
  input.assist=S.assist;input.autoPedal=S.autoPedal;
 }
 function pollPad(){
- const gp=navigator.getGamepads?.()[0];if(!gp){padSteer=0;padState={};return}
+ let gp=null;try{gp=navigator.getGamepads?.()[0]}catch{}if(!gp){padSteer=0;padState={};return}
  const dz=v=>abs(v)<.12?0:v;padSteer=dz(gp.axes[0]);
  const b=i=>gp.buttons[i]?.value||0,prev=padState;
  padState={pedal:b(0)>.5||b(5)>.5,brake:false,rear:b(6)>.3,front:b(7)>.3,lean:-dz(gp.axes[1]),jump:b(2)>.5,cam:b(3)>.5,pause:b(9)>.5};
