@@ -1,0 +1,58 @@
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root{--lime:#dfff30;--ice:#a9bcc2;--edge:1px solid #ffffff30;--pad:max(5vw,env(safe-area-inset-left))}
+body{margin:0;background:#101920;color:white;font:700 15px Arial,sans-serif;overflow:hidden}
+canvas,#screen,#hud,#fx{position:fixed;inset:0;width:100%;height:100%}
+#screen{background:linear-gradient(90deg,#09131bf7 0%,#081219bd 29%,transparent 70%),linear-gradient(0deg,#08131b8a,transparent 42%,transparent 81%,#0a161dbc);padding:0 var(--pad);display:flex;flex-direction:column}
+header,nav,.row,#tools,#pad,.picker,.meter,#garageFoot,footer{display:flex;align-items:center}
+header{height:clamp(64px,11vh,100px);margin-top:env(safe-area-inset-top);border-bottom:var(--edge);gap:3vw}
+#brand{display:flex;gap:4px;transform:skew(-20deg)}
+#brand i{width:9px;height:25px;background:var(--lime)}#brand i:first-child{height:15px;margin-top:auto}
+nav{height:100%;gap:2vw}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:transparent;padding:0;touch-action:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.62;cursor:default}
+nav button,#audio,#cash,small,.micro,#badge,#msg,.tag,.category,footer{font:800 12px/1.35 Arial;letter-spacing:1.5px;text-transform:uppercase}
+nav button{height:100%;color:#c2ced3;border-bottom:3px solid transparent}
+nav .selected{color:var(--lime);border-color:currentColor}
+#cash{margin-left:auto;border-radius:5px;background:#0e1c25d9;padding:10px 14px;white-space:nowrap}
+em,.gold{color:var(--lime)}#cash em{margin-right:7px}
+#audio{padding:8px;background:#101a22bb;border-radius:5px}
+#main{flex:1;display:flex;align-items:center;min-height:0}
+section{width:min(440px,92vw);padding:2vh 0}
+#badge{display:flex;align-items:center;gap:9px;letter-spacing:2.5px;color:var(--lime)}
+#badge:before{content:'';width:25px;height:3px;background:currentColor}
+h1,h2{margin:0;font-style:italic;font-weight:1000;letter-spacing:-.055em;line-height:.95}
+h1{font-size:clamp(52px,min(10vw,13vh),118px);margin:1.5vh 0 2.5vh;white-space:nowrap}
+h2{font-size:clamp(32px,6vh,64px);text-transform:uppercase;margin-bottom:2vh}
+.picker{border-top:var(--edge);justify-content:space-between;min-height:clamp(65px,9.5vh,90px);background:#07141c66}
+.picker button,#garageFoot button{font-size:26px;color:var(--lime);width:48px;align-self:stretch}
+.picker button:hover,#garageFoot button:hover{background:#fff2}
+.picker div{flex:1;margin-left:5px}
+.category,small{font-size:10px;color:#c3d2d7}
+strong{display:block;font-size:clamp(20px,3vh,29px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.6px}
+#brief,#desc,#tip{font-size:14px;line-height:1.45;color:#e0ebf1;margin:12px 0}
+.row{gap:10px}.primary,.secondary{min-height:52px;border-radius:5px;letter-spacing:.3px;font-style:italic;text-transform:uppercase;padding:0 18px}
+.primary{background:var(--lime);color:#0e1c25;flex:1;font-size:19px;font-weight:1000}
+.primary:hover{background:#f4ff97}.secondary{background:#12252eef;border:var(--edge)}
+footer{padding:1.7vh 0 max(2.2vh,env(safe-area-inset-bottom));gap:14px;justify-content:space-between;font-size:11px;color:#e5ecf0;text-shadow:0 2px 5px #000}
+#garage,#records{padding:24px;background:#0b1820ef;border:var(--edge);border-radius:12px;width:min(520px,92vw)}
+#bikePic svg{display:block;width:100%;height:clamp(112px,25vh,275px)}
+#garageFoot{justify-content:space-between;text-align:center;padding:6px 0 12px}
+.meter{gap:12px;font-size:11px;letter-spacing:1px;margin:6px 0;text-transform:uppercase}
+.meter span{width:90px}.meter i{height:5px;background:#ffffff26;flex:1}.meter b{display:block;height:100%;background:var(--lime)}
+#records .row{justify-content:space-between;border-top:var(--edge);padding:12px 0}#records .row span{text-align:right}#records small{display:block;margin-top:4px}
+#hud{pointer-events:none;filter:drop-shadow(0 2px 4px #0008);touch-action:none}
+#bar{position:absolute;left:0;top:0;height:5px;background:var(--lime)}
+#clock,#speed{position:absolute;top:max(20px,env(safe-area-inset-top));font:italic 1000 clamp(23px,4vw,42px) Arial;font-variant-numeric:tabular-nums}
+#clock{left:var(--pad)}#speed{right:var(--pad);text-align:right}#hud small{display:block;font-size:11px;color:white}
+#msg,#objective{position:absolute;top:23%;text-align:center;width:100%;font-size:clamp(14px,2.4vw,27px);text-shadow:1px 2px 6px #000}
+#objective{top:calc(max(20px,env(safe-area-inset-top)) + 48px);font:bold 13px monospace}
+#tools{position:absolute;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:5px}
+#hud button{pointer-events:auto;background:#09151faa;border:1px solid #fff6;border-radius:10px;padding:9px 12px}
+#pad{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);gap:2vw}
+#pad button{height:clamp(64px,18vh,100px);width:clamp(62px,19vw,110px);font:1000 30px Arial;border-radius:22px}
+#pad #brake{margin-left:auto;font:italic 900 14px Arial}#pad #jump{background:#dfff30eb;color:#141c23;font:italic 900 14px Arial}
+#pad button.on{background:white!important;color:#17232a;transform:scale(.93)}
+[hidden]{display:none!important}#fx{pointer-events:none;touch-action:none}
+@media(pointer:fine){#pad{opacity:.46}}
+@media(max-width:680px){header{gap:3vw}#brand{display:none}nav{gap:3vw}nav button,#cash,#audio{font-size:10px;letter-spacing:.6px}#cash{padding:8px}#cash em{margin-right:3px}#screen{background:linear-gradient(0deg,#07121cef 12%,#07121c77 64%,#07121c88)}#main{align-items:flex-end}h1{font-size:15.2vw}#garage,#records{padding:16px}#tip,#brief{font-size:13px}#badge{font-size:10px}.primary,.secondary{padding:0 12px}footer{font-size:9px;letter-spacing:.5px}#objective{font-size:11px;top:calc(max(20px,env(safe-area-inset-top)) + 60px)}}
+@media(max-height:610px){header{height:43px}footer,#badge{display:none}h1{font-size:38px;margin:0 0 8px}h2{font-size:28px}.picker{min-height:46px}strong{font-size:18px}#brief,#desc,#tip{font-size:12px;margin:6px 0}.primary,.secondary{min-height:39px;font-size:15px}section{padding:5px 0}#garage,#records{padding:10px 16px}#garage h2{display:none}#bikePic{float:right;width:46%}#bikePic svg{height:120px}#garageFoot{padding:5px 0}#garage .row{clear:both}#records .row{padding:5px 0}#msg{top:33%}#screen{overflow-y:auto}#main{min-height:min-content}#objective{font-size:11px}#garageFoot button{width:30px}}

@@ -4,6 +4,8 @@
     "three": "0.180.0"
   },
   "scripts": {
-    "build": "esbuild game.js --bundle --minify --outfile=dist/game.js"
-  }
+    "build": "esbuild game.js --bundle --minify --outfile=dist/game.js",
+    "test": "node test.mjs"
+  },
+  "type": "module"
 }

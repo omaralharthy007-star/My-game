@@ -22,6 +22,8 @@ Shared task board for Claude (Claude Code) and ChatGPT (Codex). Update it in eve
 
 | 6 | Fall Line urban downhill time trial | Codex | in review | `codex/fall-line` | See fall-line/README.md |
 
+| 7 | Downhill Series, garage and event progression | Codex | in review | `codex/downhill-series` | Builds on #3. |
+
 ## Done
 
 _Nothing yet._
