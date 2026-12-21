@@ -1,17 +1,27 @@
-<!doctype html><html lang="en"><head><title>Fall Line — Urban Downhill</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
+<!doctype html><html lang="en"><head><title>Flow Park · Freestyle Cycling</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="style.css"></head><body>
-<canvas id="fx"></canvas><div id="hud" hidden><div id="bar"></div><div id="clock"></div><div id="speed"></div><div id="objective"></div><div id="msg"></div>
+<canvas id="world"></canvas><canvas id="fx"></canvas><div id="hud" hidden><div id="bar"></div><div id="clock"></div><div id="speed"></div><div id="objective"></div><div id="msg"></div>
 <div id="tools"><button id="pause" aria-label="Pause">Ⅱ</button><button id="reset" aria-label="Restart">↻</button></div>
-<div id="pad"><button data-key="left" aria-label="Left">❮</button><button data-key="right" aria-label="Right">❯</button><button data-key="brake" id="brake">BRAKE</button><button data-key="jump" id="jump">JUMP</button></div></div>
-
+<div id="turn"></div><div id="land"></div><div id="pad">
+<div class="stick" id="steer"><span>Pedal</span><b>‹ &nbsp; &nbsp; &nbsp; ›</b><i></i><small>Brake</small></div>
+<button id="jump">HOP</button>
+<div class="stick" id="balance"><span>Front</span><b>‹ &nbsp; &nbsp; &nbsp; ›</b><i></i><small>Back</small></div></div></div>
 <div id="screen"><header><div id="brand"><i></i><i></i><i></i></div>
-<nav><button id="home">Ride</button><button id="shop">Garage</button><button id="log">Records</button></nav><span id="cash"></span><button id="audio">Sound on</button></header>
+<nav><button id="home">Ride</button><button id="shop">Garage</button><button id="log">Records</button></nav><span id="cash"></span><button id="help">How to ride</button><button id="audio">Sound on</button></header>
 <div id="main">
-<section id="play"><div id="badge">Downhill series &nbsp; / &nbsp; 01</div><h1>FALL <em>LINE</em></h1>
+<section id="play"><div id="badge">Freestyle series &nbsp; / &nbsp; 01</div><h1>FLOW <em>PARK</em></h1>
 <div id="options"></div><div id="brief"></div>
-<div class="row"><button id="start" class="primary">Drop in &nbsp; ↘</button><button id="bike" class="secondary"></button></div></section>
+<div class="row"><button id="start" class="primary">Ride &nbsp; ↘</button><button id="bike" class="secondary"></button></div></section>
 <section id="garage" hidden><h2>Bike <em>garage</em></h2><div id="bikePic"></div><div id="garageFoot"><button id="prev" aria-label="Previous bike">‹</button><div id="model"></div><button id="next" aria-label="Next bike">›</button></div><div id="meters"></div><div id="tip"></div><div class="row"><button class="primary" id="buy"></button><button class="secondary" id="back">Back</button></div></section>
 <section id="records" hidden></section>
+<section id="guide" hidden><h2>Trick <em>guide</em></h2>
+<p><b>Left stick · Ride</b> Push up to pedal, pull down to brake. Steer left or right. On a keyboard use WASD or the arrows.</p>
+<p><b>Right stick · Balance</b> Pull back for a wheelie. Push forward for a nose manual. Use I / K for pitch and J / L for roll.</p>
+<p><b>Hop · Space</b> Only lifts the bike. Ramps can launch you too. Release the sticks to hold your angle in the air.</p>
+<p><b>Spin &amp; whip</b> Steer in the air to spin. Stop near 180° or 360°, or steer out and back for a whip.</p>
+<p><b>Flips &amp; rolls</b> Move the right stick up or down for a flip. Move sideways for a roll, or tilt and return for a tabletop. Combine both sticks for more points.</p>
+<p><b>Barspin</b> In the air trace a full circle around the left stick, or roll through D, W, A, S, D. Finish with the bars straight.</p><p><b>Body tricks</b> In the air pull the left stick down for a Superman. Release and push up again to tuck. Land when the indicator turns green.</p>
+<button class="primary" id="close">Got it</button></section>
 <section id="result" hidden><div class="micro gold" id="course"></div><h1 id="heading"></h1><div id="desc"></div><div class="row"><button class="primary" id="go"></button><button class="secondary" id="again">Restart</button><button class="secondary" id="quit">Menu</button></div></section>
-</div><footer><span id="controls">← → Steer &nbsp; / &nbsp; ↓ Brake &nbsp; / &nbsp; Space Jump</span><span id="rank"></span></footer></div>
+</div><footer><span id="controls">← → Steer &nbsp; / &nbsp; ↓ Brake &nbsp; / &nbsp; Space Hop</span><span id="rank"></span></footer></div>
 <script src="game.js"></script></body></html>
