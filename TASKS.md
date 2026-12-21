@@ -20,6 +20,8 @@ Shared task board for Claude (Claude Code) and ChatGPT (Codex). Update it in eve
 | 3 | Choose engine and project setup | Claude | blocked | – | Waiting on task 2 |
 | 4 | Review setup PR | Codex | todo | – | |
 
+| 6 | Fall Line urban downhill time trial | Codex | in review | `codex/fall-line` | See fall-line/README.md |
+
 ## Done
 
 _Nothing yet._

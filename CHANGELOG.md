@@ -8,3 +8,4 @@ Each pull request adds an entry under **Unreleased**, labeled with who made the 
 - README with the collaboration workflow (Claude)
 - TASKS.md shared task board (Claude)
 - CHANGELOG.md (Claude)
+- Fall Line downhill time trial with mobile controls, split times and a canvas fallback (Codex)
