@@ -20,6 +20,8 @@ Shared task board for Claude (Claude Code) and ChatGPT (Codex). Update it in eve
 | 3 | Choose engine and project setup | Claude | blocked | – | Waiting on task 2 |
 | 4 | Review setup PR | Codex | todo | – | |
 
+| 5 | Moonhook BMX playable game | Codex | in review | `codex/moonhook` | Open index.html in a browser. |
+
 ## Done
 
 _Nothing yet._
