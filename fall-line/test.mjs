@@ -32,6 +32,18 @@ for(let route=0;route<4;route++)for(let ev=0;ev<3;ev++){
  }
 }
 
+// 1b. Arcade (Fall Line 2 style) steering: every course and event is finishable, and steering moves the bike across the road.
+for(let route=0;route<4;route++)for(let ev=0;ev<3;ev++){
+ const trk=makeTrack(route,ev),r=createRider(trk,bikes[0]);let t=0,done=false;
+ while(t<240&&!done){const inp=autopilot(r,{arcade:true});if(ev===2&&r.air&&r.flight>.08&&!r.style)inp.jump=true;const evs=[];stepRider(r,inp,DT,evs);t+=DT;assert(Number.isFinite(r.x+r.vx));if(evs.some(e=>e.type==='finish'))done=true}
+ assert(done,`arcade ${courses[route].name} ${events[ev]} did not finish`);finishes++
+}
+{
+ const trk=makeTrack(3,1),r=createRider(trk,bikes[0]);r.v=10;
+ for(let i=0;i<200;i++)stepRider(r,{steer:1,pedal:0,front:0,rear:0,lean:0,assist:true,arcade:true},DT,[]);
+ assert(r.x>1.5,'holding right in arcade mode should move the bike right');
+}
+
 // 2. Porto Alto split sections: the terrace starts and ends flush, and the stair-gap line is rideable.
 {
  const trk=makeTrack(0,0);
@@ -89,5 +101,7 @@ for(let route=0;route<4;route++)for(let ev=0;ev<3;ev++){
  assert.equal(buyOrEquip(fresh,bikes,2),true);assert.equal(fresh.credits,50,'re-equipping is free');
  assert.equal(payout(courses[0],0,courses[0].gold-1,0,0,true).medal,2);
  assert.equal(payout(courses[0],2,0,3200,0,false).medal,2);
+ assert.equal(payout(courses[0],0,courses[0].goldArcade+1,0,0,false,true).medal,1,'arcade uses its own gold time');
+ assert.equal(fresh.settings.steering,'arcade');
 }
 console.log(finishes,'autopilot finishes ('+totalCrashes+' crashes), split lines, brakes, world build and profile OK');

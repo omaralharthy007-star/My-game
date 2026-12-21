@@ -95,7 +95,7 @@ const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Arro
 function readInput(dt){
  const ramp=(k,on,rate=4.5)=>hold[k]=on?min(1,hold[k]+dt*rate):max(0,hold[k]-dt*8);
  const kTarget=(keys.right?1:0)-(keys.left?1:0);
- keySteer+=(kTarget-keySteer)*(1-exp(-dt*(kTarget?5.5:9)));
+ keySteer+=(kTarget-keySteer)*(1-exp(-dt*(arcadeMode()?10:kTarget?5.5:9)));
  pollPad();
  let steer=keySteer+touchSteer+(S.tilt?tiltSteer:0)+padSteer;
  input.steer=clamp(steer*S.sensitivity,-1,1);
@@ -103,9 +103,9 @@ function readInput(dt){
  ramp('front',keys.front||keys.tfront||padState.front);ramp('rear',keys.rear||keys.trear||padState.rear);
  const air=rider.air;
  input.pedal=air?0:hold.up;
- input.front=air?0:max(hold.front,hold.down*.7);input.rear=air?0:max(hold.rear,hold.down);
+ input.front=air?0:max(hold.front,hold.down*(arcadeMode()?.45:.7));input.rear=air?0:max(hold.rear,hold.down);
  input.lean=air?clamp(hold.down+hold.rear-hold.up-hold.front+(padState.lean||0),-1,1):(keys.manual?1:0)+(padState.lean>0?padState.lean:0);
- input.assist=S.assist;input.autoPedal=S.autoPedal;
+ input.assist=S.assist;input.autoPedal=S.autoPedal;input.arcade=arcadeMode();
 }
 function pollPad(){
  let gp=null;try{gp=navigator.getGamepads?.()[0]}catch{}if(!gp){padSteer=0;padState={};return}
@@ -119,9 +119,10 @@ function jump(){if(mode==='race'&&!rider.crashed)input.jump=true}
 // ---------------- state ----------------
 let mode='menu',elapsed=0,penalty=0,points=0,combo=0,clean=0,gateCount=0,sector=0,best=0,splits=[],pbSplits=[],lastDelta=null,msgTime=0,crashes=0;
 let s=0,x=0,steer=0,bounce=0,style=0,trick=0,alt=0;   // mirrored for the canvas fallback
-const key=()=>route+':'+eventId;
+const arcadeMode=()=>S.steering!=='realistic';
+const key=()=>route+':'+eventId+(arcadeMode()?'':':r');
 const fmt=t=>{const cs=Math.round(t*100);return floor(cs/6000)+':'+((cs%6000)/100).toFixed(2).padStart(5,'0')};
-const recordText=(i,j,book=profile.records)=>{const rec=book[i+':'+j];return !rec?'—':j===2?rec.value+' pts':fmt(rec.value)};
+const recordText=(i,j,book=profile.records)=>{const rec=book[i+':'+j+(book===profile.records&&!arcadeMode()?':r':'')];return !rec?'—':j===2?rec.value+' pts':fmt(rec.value)};
 const audio=makeAudio();
 
 // ---------------- menus (structure from Fall Line 2) ----------------
@@ -130,7 +131,7 @@ function show(id){
  ['home','shop','log','opts'].forEach((name,i)=>$(name).classList.toggle('selected',['play','garage','records','settings'][i]===id));
  $('cash').innerHTML='<em>CR</em>'+profile.credits;
  $('rank').textContent='Level '+(1+floor(profile.runs/3))+'  /  '+profile.runs+' finishes';
- $('controls').textContent=touch?'Drag left side to steer  /  FRONT + REAR brakes  /  In the air the brakes pitch the bike':'A D steer  /  W pedal  /  S brake (Q front, E rear)  /  Space hop  /  Shift manual  /  C camera';
+ $('controls').textContent=arcadeMode()?(touch?'Hold arrows to steer  /  Brake  /  Tap jump in the air to trick':'← → Steer  /  ↓ Brake  /  Space Jump  /  Space again Trick  /  C Camera'):touch?'Drag left side to steer  /  FRONT + REAR brakes  /  In the air the brakes pitch the bike':'A D steer  /  W pedal  /  S brake (Q front, E rear)  /  Space hop  /  Shift manual  /  C camera';
  document.querySelector('nav').hidden=id==='result';
 }
 function menu(){
@@ -140,7 +141,7 @@ function menu(){
  $('badge').textContent='Downhill series  /  0'+(route+1);
  $('options').innerHTML=[[track.name,track.locale+' · '+L+' m · '+track.surface],[events[eventId],'Event 0'+(eventId+1)+' / 03']].map(([name,label],i)=>'<div class="picker"><button aria-label="Previous '+(i?'event':'course')+'" data-swap="'+i+'" data-dir="-1">‹</button><div><small>'+label+'</small><strong>'+name+'</strong></div><button aria-label="Next '+(i?'event':'course')+'" data-swap="'+i+'" data-dir="1">›</button></div>').join('');
  const extra=route===0&&eventId!==1?' Two split sections: the left terrace ends in a stair gap.':'';
- $('brief').innerHTML=['Beat '+track.gold+'s for gold. Brake before the tight bends.'+extra,'Ride through '+gates.length+' blue gates. Miss one and add 3s.','Jump, then tap jump again to trick. Land level with the slope.'+extra][eventId]+'<br><span class="gold">Best &nbsp; '+recordText(route,eventId)+'</span>';
+ $('brief').innerHTML=['Beat '+(arcadeMode()?track.goldArcade:track.gold)+'s for gold. '+(arcadeMode()?'Steer into the bends to hold your line.':'Brake before the tight bends.')+extra,'Ride through '+gates.length+' blue gates. Miss one and add 3s.','Jump, then tap jump again to trick. Land level with the slope.'+extra][eventId]+'<br><span class="gold">Best &nbsp; '+recordText(route,eventId)+'</span>';
  $('bike').textContent=bike.name+'  /  Garage';
  makeModels();rider=createRider(trk,bike);rider.v=9;attract=true
 }
@@ -173,6 +174,7 @@ function settings(){
  const opt=(id,label,values,cur,names=values)=>'<label class="set"><span>'+label+'</span><select id="'+id+'">'+values.map((v,i)=>'<option value="'+v+'"'+(String(v)===String(cur)?' selected':'')+'>'+names[i]+'</option>').join('')+'</select></label>';
  $('settings').innerHTML='<h2>Set<em>tings</em></h2>'+
   opt('sQuality','Graphics',['auto','low','medium','high','ultra'],S.quality,['Auto ('+QUALITY[touch?1:2]+')','Low','Medium','High','Ultra'])+
+  opt('sSteer','Steering',['arcade','realistic'],S.steering,['Arcade (Fall Line 2 style)','Realistic (lean and grip)'])+
   opt('sCamera','Camera',['helmet','chase'],S.camera,['Helmet camera','Chase camera'])+
   opt('sShake','Camera shake',['full','reduced','off'],S.shake,['Full','Reduced','Off'])+
   '<label class="set"><span>Steering sensitivity</span><input id="sSens" type="range" min=".5" max="1.6" step=".05" value="'+S.sensitivity+'"><b id="sSensV">'+S.sensitivity.toFixed(2)+'</b></label>'+
@@ -184,9 +186,9 @@ function settings(){
  $('sSens').oninput=e=>{$('sSensV').textContent=(+e.target.value).toFixed(2)};
  $('sDone').onclick=()=>{
   const oldQ=S.quality,b=v=>v==='true';
-  Object.assign(S,{quality:$('sQuality').value,camera:$('sCamera').value,shake:$('sShake').value,sensitivity:+$('sSens').value,assist:b($('sAssist').value),autoPedal:b($('sPedal').value),fps:b($('sFps').value)});
+  Object.assign(S,{steering:$('sSteer').value,quality:$('sQuality').value,camera:$('sCamera').value,shake:$('sShake').value,sensitivity:+$('sSens').value,assist:b($('sAssist').value),autoPedal:b($('sPedal').value),fps:b($('sFps').value)});
   if(touch){S.tilt=b($('sTilt').value);S.swap=b($('sSwap').value)}
-  save();layout();if(S.quality!==oldQ){applyQuality();buildCourse()}menu()
+  save();layout();best=profile.records[key()]?.value||0;if(S.quality!==oldQ){applyQuality();buildCourse()}menu()
  }
 }
 $('opts').onclick=settings;
@@ -210,7 +212,7 @@ async function ride(reset=true){
 function overlay(end){
  mode=end?'end':'paused';clearInput();$('screen').hidden=$('audio').hidden=false;$('hud').hidden=true;
  const total=elapsed+penalty,score=eventId===2?points:total,record=!profile.records[key()]||(eventId===2?score>best:score<best);
- const {medal,credits}=payout(track,eventId,total,points,penalty,record);
+ const {medal,credits}=payout(track,eventId,total,points,penalty,record,arcadeMode());
  if(end){
   if(record){best=score;pbSplits=splits.slice();profile.records[key()]={value:best,splits:pbSplits}}
   profile.runs++;profile.credits+=credits;save();audio.hit('finish')
@@ -252,7 +254,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(mapping[e.code])keys[mapping[e.code]]=false});
 addEventListener('blur',()=>{if(mode==='race')overlay(false)});
-function layout(){document.body.classList.toggle('swap',!!S.swap);document.body.classList.toggle('touch',touch);$('fps').hidden=!S.fps}
+function layout(){document.body.classList.toggle('arcade',arcadeMode());document.body.classList.toggle('swap',!!S.swap);document.body.classList.toggle('touch',touch);$('fps').hidden=!S.fps}
 
 // ---------------- effects: tyre marks and dust ----------------
 const MARKS=700,marks=new T.InstancedMesh(new T.PlaneGeometry(.07,.42).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),MARKS);
@@ -301,7 +303,7 @@ function simulate(dt){
  while(acc>=DT){
   acc-=DT;
   if(mode==='race'){
-   readInput(DT);elapsed+=DT;if(autoDrive)Object.assign(input,autopilot(rider,{stairs:true}),{jump:input.jump||(eventId===2&&rider.air&&rider.flight>.08&&!rider.style)});
+   readInput(DT);elapsed+=DT;if(autoDrive)Object.assign(input,autopilot(rider,{stairs:true,arcade:arcadeMode()}),{jump:input.jump||(eventId===2&&rider.air&&rider.flight>.08&&!rider.style)});
    stepRider(rider,input,DT,evs);input.jump=false;
    const old=sector;
    if(eventId!==2&&sector<sections.length&&rider.s>=sections[sector]){const total=elapsed+penalty;lastDelta=Number.isFinite(pbSplits[sector])?total-pbSplits[sector]:null;splits.push(total);sector++;notice('SPLIT '+sector+'   '+(lastDelta!==null?(lastDelta>0?'+':'')+lastDelta.toFixed(2)+'s':fmt(total)),1.5);audio.hit('beep')}
@@ -392,7 +394,7 @@ function hud(dt){
   let kmax=0;for(let d=6;d<rider.v*2.2+10;d+=2)kmax=max(kmax,abs(trk.curvature(rider.s+d)));
   const vSafe=sqrt(.7*trk.grip*rider.set.grip*9.81/max(kmax,.004));
   const gate=eventId===1&&gates.find(g=>g.s>rider.s&&g.s-rider.s<max(14,rider.v*1.2));
-  $('msg').textContent=gate&&abs(gate.x-rider.x)>1.18?(gate.x>rider.x?'GATE  ❯':'❮  GATE'):next?(next.x>0?'❮ KEEP LEFT':'KEEP RIGHT ❯'):k&&rider.s<k.a?'SPLIT AHEAD  ·  LEFT = STAIR GAP':rider.v>vSafe+2.5?'BRAKE':'';
+  $('msg').textContent=gate&&abs(gate.x-rider.x)>1.18?(gate.x>rider.x?'GATE  ❯':'❮  GATE'):next?(next.x>0?'❮ KEEP LEFT':'KEEP RIGHT ❯'):k&&rider.s<k.a?'SPLIT AHEAD  ·  LEFT = STAIR GAP':!arcadeMode()&&rider.v>vSafe+2.5?'BRAKE':'';
  }
  if(mapBase){const c=$('map').getContext('2d');c.putImageData(mapBase,0,0);const p=P(rider.s,rider.x),[u,v]=mapTx([p.x,p.z]);c.fillStyle='#ff4b1f';c.beginPath();c.arc(u,v,9,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke()}
 }

@@ -75,3 +75,9 @@ body.swap #steerZone{left:auto;right:0}body.swap #pad{flex-direction:row-reverse
 #settings .row{margin-top:14px}
 @media(max-width:680px){#map{width:72px;height:72px;top:calc(max(20px,env(safe-area-inset-top)) + 70px)}#pad button{width:clamp(58px,17vw,96px)}}
 @media(max-height:610px){#map{width:64px;height:64px;top:62px}}
+/* Arcade (Fall Line 2) touch layout: arrows + single brake. Realistic: drag steering + front/rear. */
+body.arcade #steerZone,body.arcade #knob,body.arcade #pad #front,body.arcade #pad #rear{display:none!important}
+body:not(.arcade) #pad #left,body:not(.arcade) #pad #right,body:not(.arcade) #pad #brake{display:none}
+#pad #left,#pad #right{font:1000 30px Arial;background:#09151fcc}
+#pad #brake{margin-left:auto;font:italic 900 14px Arial;background:#09151fcc}
+body.swap.arcade #pad #brake{margin-left:0;margin-right:auto}

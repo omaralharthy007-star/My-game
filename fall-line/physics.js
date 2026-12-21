@@ -14,7 +14,7 @@ export function setupFor(bike,tune={}){
 }
 
 export function createRider(trk,bike,tune){
- const r={trk,bike,set:setupFor(bike,tune),s:0,x:0,psi:0,v:7,r:0,lean:0,y:0,vy:0,th:0,w:0,
+ const r={trk,bike,set:setupFor(bike,tune),s:0,x:0,vx:0,psi:0,v:7,r:0,lean:0,y:0,vy:0,th:0,w:0,
   cf:0,cr:0,nf:0,nr:0,air:false,airTime:0,flight:0,alt:0,lockF:false,lockR:false,slip:0,slide:0,
   crashed:0,crashCause:'',style:0,trick:0,pedalling:0,steerAngle:0,brakeF:0,brakeR:0,gear:1,impact:0};
  place(r,0,0);return r
@@ -22,7 +22,7 @@ export function createRider(trk,bike,tune){
 
 // Put the bike on the ground at rest (used at start and after a crash).
 export function place(r,s,x){
- const {trk,set}=r;r.s=s;r.x=x;r.psi=0;r.r=0;r.vy=0;r.w=0;r.air=false;r.flight=0;r.style=0;r.trick=0;r.slide=0;
+ const {trk,set}=r;r.s=s;r.x=x;r.psi=0;r.r=0;r.vx=0;r.vy=0;r.w=0;r.air=false;r.flight=0;r.style=0;r.trick=0;r.slide=0;
  const gf=trk.base(s+BODY.lf,x),gr=trk.base(s-BODY.lr,x),c0=BODY.mass*G/2/set.k;
  r.th=atan((gf-gr)/(BODY.lf+BODY.lr));
  r.y=(gf+gr)/2+BODY.wheel+set.travel-c0;r.cf=r.cr=c0
@@ -84,7 +84,16 @@ export function stepRider(r,inp,dt,events){
  let acc=(drive-brakeF-brakeR-drag)/m+(ground?-G*slope/(1+slope*slope):0);
  r.v=max(0,v+acc*dt);
 
- // --- steering and grip (friction circle)
+ // --- steering
+ const arcade=!!inp.arcade;
+ if(arcade){
+  // Fall Line 2 handling: the bike follows the road and steering moves it across the street.
+  // The bend pushes the bike to the outside, so you steer into corners instead of braking for them.
+  const bend=(trk.heading(r.s+2)-trk.heading(r.s-2))/4;
+  r.vx+=((inp.steer*min(v*.57,10)-r.vx)*(r.air?1.8:6*mu)-bend*v*v*.85)*dt;
+  r.psi=atan(r.vx/max(v,1));r.r=0;r.slip=0;r.slide=0;r.steerAngle=inp.steer*.16;
+  r.lean+=(clamp(bend*v*v/G*.8+inp.steer*.28,-.75,.75)-r.lean)*(1-exp(-dt*7));
+ }else{
  const steerMax=set.steerMax/sqrt(1+.085*v*v);
  const delta=r.air?0:inp.steer*steerMax;r.steerAngle=inp.steer*steerMax;
  const rCmd=v*tan(delta)/(lf+lr);
@@ -95,8 +104,9 @@ export function stepRider(r,inp,dt,events){
   r.slip=(latNeed-latMax)/max(latMax,.5);r.r=sign(r.r)*latMax/v;r.slide+=dt;
   if(r.slide>.45&&r.slip>.55&&v>7){crash(r,'Lost traction',events);return}
  }else{r.slip=0;r.slide=max(0,r.slide-dt*2)}
- if(r.lockF&&abs(inp.steer)>.5&&v>6&&ground){r.slide+=dt*1.5;if(r.slide>.6){crash(r,'Front wheel washed out',events);return}}
+ if(!arcade&&r.lockF&&abs(inp.steer)>.5&&v>6&&ground){r.slide+=dt*1.5;if(r.slide>.6){crash(r,'Front wheel washed out',events);return}}
  r.lean+=(atan(v*r.r/G)-r.lean)*(1-exp(-dt*8));
+ }
 
  // --- pitch / heave dynamics
  let torque=lf*Ff*cos(r.th)-lr*Fr*cos(r.th)-(brakeF+brakeR)*cg+drive*cg*.6;
@@ -118,15 +128,15 @@ export function stepRider(r,inp,dt,events){
  if(contactF!==contactR){const pitch=r.th-slopeAng;if(pitch<-.62&&r.v>3){crash(r,'Over the bars',events);return}if(pitch>1.05){crash(r,'Looped out',events);return}}
 
  // --- planar motion on the course
- const k=trk.curvature(r.s),sd=v*cos(r.psi)/max(.55,1-k*r.x);
- r.psi+=(r.r-k*sd)*dt;r.psi=clamp(r.psi,-1.2,1.2);
- const old=r.s;r.s+=sd*dt;r.x+=v*sin(r.psi)*dt;
+ const old=r.s;
+ if(arcade){r.s+=v*dt;r.x+=r.vx*dt}
+ else{const k=trk.curvature(r.s),sd=v*cos(r.psi)/max(.55,1-k*r.x);r.psi+=(r.r-k*sd)*dt;r.psi=clamp(r.psi,-1.2,1.2);r.s+=sd*dt;r.x+=v*sin(r.psi)*dt}
  const hit=trk.wall(r.s,r.x);
  if(hit){
-  const into=v*sin(r.psi)*hit.side;
+  const into=(arcade?r.vx:v*sin(r.psi))*hit.side;
   r.x=hit.limit-hit.side*.02;
-  if(into>4.6&&!r.air){crash(r,'Hit the barrier',events);return}
-  if(into>0){r.psi=-hit.side*.06;r.v*=1-min(.35,.06+into*.05);events.push({type:'scrape',power:into})}
+  if(into>(arcade?6:4.6)&&!r.air){crash(r,'Hit the barrier',events);return}
+  if(into>0){if(arcade)r.vx=-hit.side*min(3.6,into*.6);else r.psi=-hit.side*.06;r.v*=1-min(.35,.06+into*.05);events.push({type:'scrape',power:into})}
  }
  for(let ob of trk.obstacles)if(old<ob.s&&r.s>=ob.s&&abs(r.x-ob.x)<1.15){
   if(r.alt<.55){crash(r,'Hit the barrier',events);return}else events.push({type:'clear'})
@@ -149,6 +159,10 @@ export function autopilot(r,opt={}){
  if(trk.eventId===1){const g=trk.gates.find(g=>g.s>r.s);if(g)target=g.x}
  let kmax=0;for(let d=0;d<v*2.6+8;d+=1.5)kmax=max(kmax,abs(trk.curvature(r.s+d)));
  const mu=trk.grip*r.set.grip,vSafe=sqrt(.62*mu*G/max(kmax,.004));
+ if(opt.arcade){
+  const f=(trk.heading(r.s+6)-trk.heading(r.s))/6*v*v*.85/6,desired=(target-r.x)*2+f-(r.vx||0)*.4;
+  return {steer:clamp(desired/1.2,-1,1),pedal:r.v<9?1:0,front:0,rear:r.v>r.set.top*.92?.4:0,lean:0,assist:true,jump:false,arcade:true}
+ }
  const psiWant=clamp((target-r.x)*.22,-.35,.35);
  const k=trk.curvature(r.s),rWant=k*v+(psiWant-r.psi)*2.6;
  const steerMax=r.set.steerMax/sqrt(1+.085*v*v);

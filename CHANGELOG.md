@@ -21,4 +21,4 @@ Each pull request adds an entry under **Unreleased**, labeled with who made the 
 
 ### Changed
 - Gold times rebalanced for the new physics (Porto Alto 52s, Cedar Rush 45s, Frost Pass 62s, Neon Ward 55s). Fall Line 2 records are kept as legacy times (Claude)
-
+- Arcade steering (Fall Line 2 handling and touch layout) is now the default. Realistic steering is available in Settings. Records and gold times are separate per mode (Claude)

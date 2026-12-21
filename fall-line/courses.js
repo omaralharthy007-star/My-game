@@ -1,8 +1,8 @@
 export const courses=[
- {name:'Porto Alto',locale:'Portugal',surface:'Stone',length:640,slope:.161,grip:1,gold:52,sky:['#469cdc','#eff7fc','#76b3c6'],road:0xffffff},
- {name:'Cedar Rush',locale:'Canada',surface:'Dirt',length:520,slope:.19,grip:.91,gold:45,sky:['#62bce1','#ffe9bc','#82a578'],road:0xba8054},
- {name:'Frost Pass',locale:'Switzerland',surface:'Snow',length:720,slope:.212,grip:.72,gold:62,sky:['#4185b6','#f2fbff','#cadeed'],road:0xd2e4f2},
- {name:'Neon Ward',locale:'Japan',surface:'Wet asphalt',length:580,slope:.14,grip:.81,gold:55,sky:['#0b0d27','#524177','#242844'],road:0x5c688a}
+ {name:'Porto Alto',locale:'Portugal',surface:'Stone',length:640,slope:.161,grip:1,gold:52,goldArcade:44,sky:['#469cdc','#eff7fc','#76b3c6'],road:0xffffff},
+ {name:'Cedar Rush',locale:'Canada',surface:'Dirt',length:520,slope:.19,grip:.91,gold:45,goldArcade:32,sky:['#62bce1','#ffe9bc','#82a578'],road:0xba8054},
+ {name:'Frost Pass',locale:'Switzerland',surface:'Snow',length:720,slope:.212,grip:.72,gold:62,goldArcade:39,sky:['#4185b6','#f2fbff','#cadeed'],road:0xd2e4f2},
+ {name:'Neon Ward',locale:'Japan',surface:'Wet asphalt',length:580,slope:.14,grip:.81,gold:55,goldArcade:36,sky:['#0b0d27','#524177','#242844'],road:0x5c688a}
 ];
 export const bikes=[
  {name:'Scout',cost:0,color:'#dfff30',speed:26,grip:1,brakes:14,lift:5.7,travel:.2,damping:.42,note:'Balanced handling for learning a new line.'},
