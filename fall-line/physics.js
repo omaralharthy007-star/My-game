@@ -37,7 +37,10 @@ export function stepRider(r,inp,dt,events){
  const {trk,set}=r,{mass:m,inertia:I,lf,lr,cg,wheel}=BODY;
  r.trick=max(0,r.trick-dt);r.impact*=exp(-dt*6);
  if(r.crashed>0){
-  r.crashed-=dt;r.v*=exp(-dt*2.6);r.s=min(trk.L,r.s+r.v*dt);
+  r.crashed-=dt;r.v*=exp(-dt*2.6);const was=r.s;r.s=min(trk.L,r.s+r.v*dt);
+  // Gates slid past while down still count (as misses unless the rider is inside them).
+  if(trk.eventId===1)for(const g of trk.gates)if(was<g.s&&r.s>=g.s)events.push({type:'gate',hit:abs(r.x-g.x)<1.24});
+  if(r.s>=trk.L){events.push({type:'finish'});return}
   if(r.crashed<=0){place(r,r.s,clamp(r.x*.35,-1.5,1.5));r.v=3.5;events.push({type:'respawn'})}
   return
  }

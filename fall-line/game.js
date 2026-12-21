@@ -97,7 +97,7 @@ function readInput(dt){
  const kTarget=(keys.right?1:0)-(keys.left?1:0);
  keySteer+=(kTarget-keySteer)*(1-exp(-dt*(kTarget?5.5:9)));
  pollPad();
- let steer=keySteer+touchSteer+tiltSteer+padSteer;
+ let steer=keySteer+touchSteer+(S.tilt?tiltSteer:0)+padSteer;
  input.steer=clamp(steer*S.sensitivity,-1,1);
  ramp('down',keys.down||padState.brake);ramp('up',keys.up||padState.pedal);
  ramp('front',keys.front||keys.tfront||padState.front);ramp('rear',keys.rear||keys.trear||padState.rear);
@@ -200,7 +200,7 @@ let attract=false;
 async function ride(reset=true){
  audio.init();clearInput();attract=false;
  if(S.tilt&&touch&&window.DeviceOrientationEvent?.requestPermission){try{await DeviceOrientationEvent.requestPermission()}catch{}}
- tiltZero=null;
+ tiltZero=null;tiltSteer=0;
  if(reset){
   rider=createRider(trk,bike);rider.v=6;splits=[];points=combo=clean=gateCount=sector=crashes=0;elapsed=penalty=0;lastDelta=null;
   marks.count=0;marks.instanceMatrix.needsUpdate=true;markIndex=0;notice('GO',.7);audio.hit('go')
@@ -401,6 +401,7 @@ function hud(dt){
 let last=0,frames=0,frameMs=16,fpsT=0,wall=performance.now();
 function frame(t){
  const raw=(t-last)/1000,dt=min(raw,.1);last=t;msgTime-=dt;
+ if(mode!=='race')pollPad();   // keeps the gamepad's Start/Y buttons working while paused or in menus
  simulate(dt);
  shared.uTime.value=t/1000;
  updateCamera(dt,t);updateDust(dt);

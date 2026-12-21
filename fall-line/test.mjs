@@ -58,6 +58,13 @@ for(let route=0;route<4;route++)for(let ev=0;ev<3;ev++){
  assert(minLoad<150,'hard front braking should unload the rear wheel');
 }
 
+// 3b. Slalom gates crossed during crash recovery are still reported.
+{
+ const trk=makeTrack(0,1),g=trk.gates[0],r=createRider(trk,bikes[0]);r.s=g.s-1.5;r.x=g.x+3;r.v=9;r.crashed=1.5;const evs=[];
+ for(let i=0;i<100;i++)stepRider(r,{steer:0,pedal:0,front:0,rear:0,lean:0,assist:true},DT,evs);
+ assert(evs.some(e=>e.type==='gate'&&e.hit===false),'gate passed while crashed must register as a miss');
+}
+
 // 4. The world builder produces finite geometry for every course and event (stub materials, no GPU).
 {
  const stub=()=>{const m=new T.MeshBasicMaterial();m.userData.tile=1;return m};
