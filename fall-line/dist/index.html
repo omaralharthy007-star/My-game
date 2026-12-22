@@ -1,17 +1,22 @@
-<!doctype html><html lang="en"><head><title>Fall Line — Urban Downhill</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
+<!doctype html><html lang="en"><head><title>Fall Line — Urban Downhill</title><meta name="claude:search" content="A first-person 3D downhill mountain bike game in the browser. Race down a cobbled Porto street lined with tiled houses and cheering crowds, plus forest, snow and neon night courses. Steer, brake front and rear, hop and trick off kickers, with a helmet or chase camera and touch, keyboard or gamepad controls."><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101920">
 <link rel="stylesheet" href="style.css"></head><body>
-<canvas id="fx"></canvas><div id="hud" hidden><div id="bar"></div><div id="clock"></div><div id="speed"></div><div id="objective"></div><div id="msg"></div>
-<div id="tools"><button id="pause" aria-label="Pause">Ⅱ</button><button id="reset" aria-label="Restart">↻</button></div>
-<div id="pad"><button data-key="left" aria-label="Left">❮</button><button data-key="right" aria-label="Right">❯</button><button data-key="brake" id="brake">BRAKE</button><button data-key="jump" id="jump">JUMP</button></div></div>
+<canvas id="fx"></canvas>
+<div id="hud" hidden><div id="bar"></div><div id="clock"></div><div id="speed"></div><canvas id="map" aria-label="Course map"></canvas><div id="objective"></div><div id="msg"></div>
+<div id="tools"><button id="pause" aria-label="Pause">Ⅱ</button><button id="reset" aria-label="Restart">↻</button><button id="cam" aria-label="Switch camera">CAM</button></div>
+<div id="steerZone" aria-label="Steering area: drag left or right"></div><div id="knob" hidden><i></i></div>
+<div id="pad"><button data-key="left" id="left" aria-label="Steer left">❮</button><button data-key="right" id="right" aria-label="Steer right">❯</button><button data-key="down" id="brake" aria-label="Brake">BRAKE</button><button data-key="tfront" id="front" aria-label="Front brake">FRONT</button><button data-key="trear" id="rear" aria-label="Rear brake">REAR</button><button data-key="jump" id="jump">JUMP</button></div>
+<div id="fps" hidden></div></div>
 
 <div id="screen"><header><div id="brand"><i></i><i></i><i></i></div>
-<nav><button id="home">Ride</button><button id="shop">Garage</button><button id="log">Records</button></nav><span id="cash"></span><button id="audio">Sound on</button></header>
+<nav><button id="home">Ride</button><button id="shop">Garage</button><button id="log">Records</button><button id="opts">Settings</button></nav><span id="cash"></span><button id="audio">Sound on</button></header>
 <div id="main">
 <section id="play"><div id="badge">Downhill series &nbsp; / &nbsp; 01</div><h1>FALL <em>LINE</em></h1>
 <div id="options"></div><div id="brief"></div>
 <div class="row"><button id="start" class="primary">Drop in &nbsp; ↘</button><button id="bike" class="secondary"></button></div></section>
 <section id="garage" hidden><h2>Bike <em>garage</em></h2><div id="bikePic"></div><div id="garageFoot"><button id="prev" aria-label="Previous bike">‹</button><div id="model"></div><button id="next" aria-label="Next bike">›</button></div><div id="meters"></div><div id="tip"></div><div class="row"><button class="primary" id="buy"></button><button class="secondary" id="back">Back</button></div></section>
 <section id="records" hidden></section>
+<section id="settings" hidden></section>
 <section id="result" hidden><div class="micro gold" id="course"></div><h1 id="heading"></h1><div id="desc"></div><div class="row"><button class="primary" id="go"></button><button class="secondary" id="again">Restart</button><button class="secondary" id="quit">Menu</button></div></section>
-</div><footer><span id="controls">← → Steer &nbsp; / &nbsp; ↓ Brake &nbsp; / &nbsp; Space Jump</span><span id="rank"></span></footer></div>
+</div><footer><span id="controls"></span><span id="rank"></span></footer></div>
 <script src="game.js"></script></body></html>
